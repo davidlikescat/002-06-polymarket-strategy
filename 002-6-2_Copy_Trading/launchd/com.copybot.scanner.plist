@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.copybot.scanner</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/hh/Library/CloudStorage/GoogleDrive-davidlikessangria@gmail.com/My Drive/Python/002_Share_Contents_notion/002-6_Polymarket_Strategy/002-6-2_Copy_Trading/.venv/bin/python3</string>
+        <string>/Users/hh/Library/CloudStorage/GoogleDrive-davidlikessangria@gmail.com/My Drive/Python/002_Share_Contents_notion/002-6_Polymarket_Strategy/002-6-2_Copy_Trading/scan_wallets.py</string>
+        <string>--top</string>
+        <string>30</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>21600</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <false/>
+    <key>WorkingDirectory</key>
+    <string>/Users/hh/Library/CloudStorage/GoogleDrive-davidlikessangria@gmail.com/My Drive/Python/002_Share_Contents_notion/002-6_Polymarket_Strategy/002-6-2_Copy_Trading</string>
+    <key>StandardOutPath</key>
+    <string>/Users/hh/Library/CloudStorage/GoogleDrive-davidlikessangria@gmail.com/My Drive/Python/002_Share_Contents_notion/002-6_Polymarket_Strategy/002-6-2_Copy_Trading/logs/launchd_scanner_stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/hh/Library/CloudStorage/GoogleDrive-davidlikessangria@gmail.com/My Drive/Python/002_Share_Contents_notion/002-6_Polymarket_Strategy/002-6-2_Copy_Trading/logs/launchd_scanner_stderr.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Users/hh/Library/CloudStorage/GoogleDrive-davidlikessangria@gmail.com/My Drive/Python/002_Share_Contents_notion/002-6_Polymarket_Strategy/002-6-2_Copy_Trading/.venv/bin</string>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trading Bot - Polymarket</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0e17;
+    --card: #131a2b;
+    --card2: #1a2340;
+    --accent: #00d4aa;
+    --accent2: #7c5cfc;
+    --warn: #ff6b6b;
+    --text: #e8ecf1;
+    --muted: #8892a4;
+    --glow: rgba(0, 212, 170, 0.15);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ---- Hero ---- */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+    top: -200px; right: -200px;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,92,252,0.1) 0%, transparent 70%);
+    bottom: -200px; left: -200px;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+  }
+  .hero .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--muted);
+    max-width: 600px;
+    margin-bottom: 2rem;
+  }
+  .hero .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid rgba(0,212,170,0.3);
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 2rem;
+  }
+  .hero .badge .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ---- Stats Row ---- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    max-width: 900px;
+    margin: 0 auto 3rem;
+    padding: 0 1rem;
+    position: relative;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-card .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ---- Section ---- */
+  section {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem;
+  }
+  .section-title {
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    letter-spacing: -1px;
+  }
+  .section-desc {
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    font-size: 1rem;
+  }
+
+  /* ---- How It Works: Steps ---- */
+  .steps {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1.2rem;
+    align-items: start;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: border-color 0.3s;
+  }
+  .step:hover { border-color: rgba(0,212,170,0.3); }
+  .step-num {
+    width: 50px; height: 50px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: #fff;
+  }
+  .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .step p { color: var(--muted); font-size: 0.9rem; }
+
+  /* ---- Flow Diagram ---- */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 2rem 0;
+  }
+  .flow-box {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    min-width: 250px;
+    position: relative;
+  }
+  .flow-box.highlight {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .flow-box .emoji { font-size: 1.5rem; margin-bottom: 4px; }
+  .flow-box h4 { font-size: 0.95rem; font-weight: 700; }
+  .flow-box p { font-size: 0.8rem; color: var(--muted); }
+  .flow-arrow {
+    width: 2px; height: 30px;
+    background: linear-gradient(var(--accent), var(--accent2));
+    position: relative;
+  }
+  .flow-arrow::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: -4px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--accent2);
+  }
+
+  /* ---- Two Column ---- */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 1.8rem;
+  }
+  .info-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .info-card ul { list-style: none; }
+  .info-card li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+  }
+  .info-card li:last-child { border-bottom: none; }
+  .info-card li span { color: var(--text); font-weight: 600; }
+
+  /* ---- Risk Layers ---- */
+  .risk-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    margin: 2rem 0;
+  }
+  .risk-ring {
+    border: 2px solid;
+    border-radius: 16px;
+    padding: 1.2rem 2rem;
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+  }
+  .risk-ring:nth-child(1) { border-color: var(--warn); margin-bottom: -1px; border-radius: 16px 16px 0 0; background: rgba(255,107,107,0.05); }
+  .risk-ring:nth-child(2) { border-color: #ffa94d; margin-bottom: -1px; border-radius: 0; background: rgba(255,169,77,0.05); }
+  .risk-ring:nth-child(3) { border-color: #ffd43b; margin-bottom: -1px; border-radius: 0; background: rgba(255,212,59,0.05); }
+  .risk-ring:nth-child(4) { border-color: var(--accent); border-radius: 0 0 16px 16px; background: rgba(0,212,170,0.05); }
+  .risk-ring h4 { font-size: 0.95rem; font-weight: 700; }
+  .risk-ring p { font-size: 0.8rem; color: var(--muted); }
+
+  /* ---- Exit Strategy ---- */
+  .exit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .exit-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .exit-card .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .exit-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .exit-card p { font-size: 0.8rem; color: var(--muted); }
+  .exit-card .tag {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .tag-red { background: rgba(255,107,107,0.15); color: var(--warn); }
+  .tag-green { background: rgba(0,212,170,0.15); color: var(--accent); }
+  .tag-blue { background: rgba(124,92,252,0.15); color: var(--accent2); }
+
+  /* ---- Architecture ---- */
+  .arch-diagram {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    align-items: center;
+    gap: 0;
+    margin: 2rem 0;
+  }
+  @media (max-width: 700px) {
+    .arch-diagram { grid-template-columns: 1fr; gap: 1rem; }
+    .arch-mid { display: none; }
+  }
+  .arch-box {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+  .arch-box h4 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .arch-box .time-badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: rgba(0,212,170,0.15);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .arch-box ul { list-style: none; }
+  .arch-box li { font-size: 0.85rem; color: var(--muted); padding: 3px 0; }
+  .arch-box li::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-right: 8px; }
+  .arch-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .arch-mid .db-icon {
+    width: 50px; height: 50px;
+    background: var(--card2);
+    border: 2px solid var(--accent2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  /* ---- Footer ---- */
+  footer {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ---- Scroll Reveal ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 500px) {
+    .step { grid-template-columns: 1fr; }
+    .step-num { width: 40px; height: 40px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <div class="badge"><span class="dot"></span> LIVE - 24/7 자동 운영 중</div>
+  <h1>AI Trading Bot</h1>
+  <p class="subtitle">
+    인공지능이 예측 시장을 분석하고,<br>
+    자동으로 매수/매도하는 트레이딩 봇
+  </p>
+  <div class="stats">
+    <div class="stat-card">
+      <div class="num">139</div>
+      <div class="label">분석 대상 마켓</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">30분</div>
+      <div class="label">AI 스캔 주기</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">1분</div>
+      <div class="label">가격 모니터링</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">24/7</div>
+      <div class="label">무중단 운영</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ WHAT IS POLYMARKET ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">Polymarket이 뭔데?</h2>
+    <p class="section-desc">미래 사건의 결과를 주식처럼 사고파는 예측 시장</p>
+  </div>
+  <div class="two-col reveal">
+    <div class="info-card">
+      <h3>간단한 예시</h3>
+      <p style="color:var(--muted); font-size:0.9rem; line-height:1.8">
+        <strong style="color:var(--text)">"비트코인이 3월에 $70,000 넘을까?"</strong><br><br>
+        넘을 것 같으면 → <strong style="color:var(--accent)">YES</strong>를 산다 (현재 가격: 91센트)<br>
+        안 넘을 것 같으면 → <strong style="color:var(--warn)">NO</strong>를 산다<br><br>
+        결과가 나오면:<br>
+        맞았으면 → <strong style="color:var(--accent)">$1.00</strong> 받음 (9센트 이익!)<br>
+        틀렸으면 → <strong style="color:var(--warn)">$0.00</strong> (투자금 잃음)
+      </p>
+    </div>
+    <div class="info-card">
+      <h3>이 봇의 아이디어</h3>
+      <p style="color:var(--muted); font-size:0.9rem; line-height:1.8">
+        사람들이 가격을 <strong style="color:var(--accent2)">잘못 매긴</strong> 마켓을 찾는다!<br><br>
+        예: 시장가격은 40%인데,<br>
+        AI가 분석하니 <strong style="color:var(--accent)">실제 확률은 65%</strong>?<br>
+        → <strong>25% 엣지!</strong> → 매수!<br><br>
+        AI가 <strong>웹 검색</strong>으로 최신 뉴스를 찾고,<br>
+        시장이 아직 반영 못한 정보로 판단한다.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">어떻게 작동하나?</h2>
+    <p class="section-desc">5단계로 이해하는 봇의 동작 원리</p>
+  </div>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h3>마켓 수집</h3>
+        <p>Polymarket API에서 활성화된 200개 마켓을 가져온다. 스포츠/이스포츠는 자동 제외하고, 정치/경제/지정학/크립토 마켓만 남긴다.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>점수 매기기</h3>
+        <p>각 마켓에 "분석 가능성 점수"를 매긴다. 가격이 50% 근처이고, 마감이 가깝고, 거래량이 적은 니치 마켓에 높은 점수를 준다. 상위 50개만 AI에 보낸다.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>AI 분석 (Claude)</h3>
+        <p>Claude AI가 웹 검색으로 최신 뉴스를 찾고, 과거 사례(base-rate)를 분석해서 실제 확률을 추정한다. 확신도 75% 이상 & 엣지 3% 이상인 기회만 통과.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h3>리스크 검사</h3>
+        <p>5가지 안전 게이트를 통과해야 매수한다: 일일 손실 한도, 주간 손실 한도, 포지션 수 제한, 최대 투자 비율, 거래 정지 여부.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <h3>자동 매수/매도</h3>
+        <p>통과한 기회에 자동으로 매수 주문을 넣고, 이후 1분마다 가격을 감시하면서 손절/익절/만기 정산 조건을 체크한다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">시스템 아키텍처</h2>
+    <p class="section-desc">두 개의 독립 프로세스가 동시에 작동한다</p>
+  </div>
+  <div class="arch-diagram reveal">
+    <div class="arch-box">
+      <h4>Scanner <span class="time-badge">30분마다</span></h4>
+      <ul>
+        <li>200개 마켓 수집</li>
+        <li>상위 50개 AI 분석</li>
+        <li>Claude 웹 검색</li>
+        <li>매수 주문 실행</li>
+        <li>Discord 알림 전송</li>
+      </ul>
+    </div>
+    <div class="arch-mid">
+      <div class="db-icon">DB</div>
+      <span>SQLite</span>
+      <span style="font-size:0.7rem">공유 DB</span>
+    </div>
+    <div class="arch-box">
+      <h4>Monitor <span class="time-badge">1분마다</span></h4>
+      <ul>
+        <li>오픈 포지션 가격 조회</li>
+        <li>손절 조건 체크</li>
+        <li>익절 조건 체크</li>
+        <li>매도 주문 실행</li>
+        <li>PnL 실시간 업데이트</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI ANALYSIS FLOW ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">AI는 어떻게 판단할까?</h2>
+    <p class="section-desc">Claude AI의 분석 프로세스</p>
+  </div>
+  <div class="flow reveal">
+    <div class="flow-box">
+      <div class="emoji">🔍</div>
+      <h4>웹 검색</h4>
+      <p>마켓 관련 최신 뉴스 5~10개 검색</p>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box">
+      <div class="emoji">📊</div>
+      <h4>Base-Rate 추정</h4>
+      <p>"역사적으로 비슷한 상황에서 결과는?"</p>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box">
+      <div class="emoji">🧠</div>
+      <h4>확률 계산</h4>
+      <p>base-rate + 최신 정보 = 실제 확률 추정</p>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box highlight">
+      <div class="emoji">💡</div>
+      <h4>엣지 발견!</h4>
+      <p>시장가 40% vs AI 추정 65% = 25% 엣지</p>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box">
+      <div class="emoji">✅</div>
+      <h4>매수 신호</h4>
+      <p>확신도 75+ & 엣지 3%+ → 매수!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXIT STRATEGY ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">언제 파나? (Exit 전략)</h2>
+    <p class="section-desc">바이너리 마켓에 최적화된 3가지 출구 전략</p>
+  </div>
+  <div class="exit-grid reveal">
+    <div class="exit-card">
+      <div class="icon">🛑</div>
+      <h4>손절 (Stop-Loss)</h4>
+      <p>가격이 진입가의 50% 이하로 떨어지면 즉시 매도</p>
+      <span class="tag tag-red">투자금 50% 손실 시</span>
+    </div>
+    <div class="exit-card">
+      <div class="icon">⏳</div>
+      <h4>만기 홀드</h4>
+      <p>정산일 7일 이내면 팔지 않고 기다린다. 맞으면 $1 받음!</p>
+      <span class="tag tag-blue">정산 7일 이내</span>
+    </div>
+    <div class="exit-card">
+      <div class="icon">🎯</div>
+      <h4>확신도 익절</h4>
+      <p>정산일 7일 이상 남았고, 목표가 도달 시 매도해서 자금 회전</p>
+      <span class="tag tag-green">목표가 도달</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RISK MANAGEMENT ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">안전장치 (리스크 관리)</h2>
+    <p class="section-desc">4겹의 보호막이 자산을 지킨다</p>
+  </div>
+  <div class="risk-layers reveal">
+    <div class="risk-ring">
+      <h4 style="color:var(--warn)">Layer 1: 개별 손절</h4>
+      <p>각 포지션 -50% 시 자동 매도</p>
+    </div>
+    <div class="risk-ring">
+      <h4 style="color:#ffa94d">Layer 2: 일일 한도</h4>
+      <p>하루 -8% 손실 → 24시간 거래 정지</p>
+    </div>
+    <div class="risk-ring">
+      <h4 style="color:#ffd43b">Layer 3: 주간 한도</h4>
+      <p>주간 -10% 손실 → 48시간 거래 정지</p>
+    </div>
+    <div class="risk-ring">
+      <h4 style="color:var(--accent)">Layer 4: 분산 투자</h4>
+      <p>최대 5개 포지션 / 건당 10~20%</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEY PARAMETERS ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">핵심 설정값</h2>
+    <p class="section-desc">봇의 주요 파라미터 한눈에 보기</p>
+  </div>
+  <div class="two-col reveal">
+    <div class="info-card">
+      <h3>트레이딩</h3>
+      <ul>
+        <li>스캔 주기 <span>30분</span></li>
+        <li>모니터 주기 <span>1분</span></li>
+        <li>최소 확신도 <span>75%</span></li>
+        <li>최소 엣지 <span>3%</span></li>
+        <li>최소 거래량 <span>$3,000</span></li>
+        <li>최대 잔존기간 <span>14일</span></li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>리스크</h3>
+      <ul>
+        <li>일반 트레이드 <span>잔고의 10%</span></li>
+        <li>고확신 트레이드 <span>잔고의 20%</span></li>
+        <li>최대 포지션 수 <span>5개</span></li>
+        <li>손절 기준 <span>-50%</span></li>
+        <li>일일 손실 한도 <span>-8%</span></li>
+        <li>주간 손실 한도 <span>-10%</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TECH STACK ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">기술 스택</h2>
+    <p class="section-desc">이 봇을 만드는 데 쓰인 기술들</p>
+  </div>
+  <div class="two-col reveal">
+    <div class="info-card">
+      <h3>Core</h3>
+      <ul>
+        <li>언어 <span>Python 3.12</span></li>
+        <li>AI 엔진 <span>Claude Sonnet</span></li>
+        <li>데이터베이스 <span>SQLite (WAL)</span></li>
+        <li>스케줄러 <span>macOS launchd</span></li>
+        <li>알림 <span>Discord Webhook</span></li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>API</h3>
+      <ul>
+        <li>마켓 데이터 <span>Gamma API</span></li>
+        <li>가격/주문 <span>CLOB API</span></li>
+        <li>주문 실행 <span>py-clob-client</span></li>
+        <li>블록체인 <span>Polygon PoS</span></li>
+        <li>AI 분석 <span>Claude CLI</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY THIS WORKS ============ -->
+<section>
+  <div class="reveal">
+    <h2 class="section-title">왜 이게 될까?</h2>
+    <p class="section-desc">AI 봇이 사람보다 유리한 3가지 이유</p>
+  </div>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-num" style="background:linear-gradient(135deg, #ffa94d, #ff6b6b)">1</div>
+      <div>
+        <h3>니치 마켓 집중</h3>
+        <p>거래량 $3K~$50K의 작은 마켓에 집중한다. 전문 트레이더들은 큰 마켓에만 관심이 있어서, 작은 마켓은 가격이 비효율적인 경우가 많다.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:linear-gradient(135deg, #ffa94d, #ff6b6b)">2</div>
+      <div>
+        <h3>실시간 웹 검색</h3>
+        <p>Claude AI가 실시간으로 웹을 검색해서 최신 뉴스를 분석한다. 시장이 아직 반영하지 못한 정보를 빠르게 포착한다.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:linear-gradient(135deg, #ffa94d, #ff6b6b)">3</div>
+      <div>
+        <h3>감정 없는 판단</h3>
+        <p>공포나 탐욕 없이 오직 데이터와 확률로만 판단한다. 손절 조건이 되면 망설임 없이 바로 실행한다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <p>Built with Python + Claude AI + Polymarket API</p>
+  <p style="margin-top:8px">Automated prediction market trading system</p>
+</footer>
+
+<!-- ============ SCROLL REVEAL ============ -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

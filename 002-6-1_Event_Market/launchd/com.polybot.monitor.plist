@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.polybot.monitor</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>REPLACE_WITH_ABSOLUTE_PATH/.venv/bin/python3</string>
+        <string>REPLACE_WITH_ABSOLUTE_PATH/src/scanner.py</string>
+        <string>--monitor</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>60</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <false/>
+    <key>WorkingDirectory</key>
+    <string>REPLACE_WITH_ABSOLUTE_PATH</string>
+    <key>StandardOutPath</key>
+    <string>REPLACE_WITH_ABSOLUTE_PATH/logs/monitor_stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>REPLACE_WITH_ABSOLUTE_PATH/logs/monitor_stderr.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>POLYBOT_HOME</key>
+        <string>REPLACE_WITH_ABSOLUTE_PATH</string>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/Users/hh/.npm-global/bin:REPLACE_WITH_ABSOLUTE_PATH/.venv/bin:/Users/hh/.local/bin</string>
+    </dict>
+</dict>
+</plist>

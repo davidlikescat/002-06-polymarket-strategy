@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "updated_at": "2026-04-11T22:58:11.640969+00:00",
+  "portfolio": {
+    "total_budget": 75.0,
+    "grinder_pct": 0.5,
+    "specialist_pct": 0.3,
+    "whale_pct": 0.2
+  },
+  "wallets": [
+    {
+      "address": "0xb45a797faa52b0fd8adc56d30382022b7b12192c",
+      "nickname": "bcda",
+      "category": "grinder",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0xbddf61af533ff524d27154e589d2d7a81510c684",
+      "nickname": "Countryside",
+      "category": "grinder",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0x93abbc022ce98d6f45d4444b594791cc4b7a9723",
+      "nickname": "gatorr",
+      "category": "grinder",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0xee613b3fc183ee44f9da9c05f53e2da107e3debf",
+      "nickname": "sovereign2013",
+      "category": "grinder",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0xc2e7800b5af46e6093872b177b7a5e7f0563be51",
+      "nickname": "beachboy4",
+      "category": "specialist",
+      "score": 83,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0x507e52ef684ca2dd91f90a9d26d149dd3288beae",
+      "nickname": "GamblingIsAllYouNeed",
+      "category": "specialist",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "nickname": "0x492442EaB586F242B53bDa933fD5dE859c8A3782-1766317541188",
+      "category": "grinder",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    },
+    {
+      "address": "0x8f037a2e4fd49d11267f4ab874ab7ba745ac64d6",
+      "nickname": "Anointed-Connect",
+      "category": "whale",
+      "score": 91,
+      "filters": {
+        "copy_buy": true,
+        "min_trade_size": 10,
+        "price_range": [
+          0.05,
+          0.9
+        ]
+      }
+    }
+  ]
+}
